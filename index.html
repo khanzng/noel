@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05050a">
+  <title>Cây Thông Neon</title>
+  <script src="noi-dung.js"></script>
+  <script>
+    if (window.NOI_DUNG && typeof NOI_DUNG.tenTab === 'string') {
+      document.title = NOI_DUNG.tenTab;
+    }
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #05050a;
+      overflow: hidden;
+    }
+    #khung {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      background: #05050a;
+      z-index: 1;
+    }
+    #loi-chu {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 30;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(60, 20, 30, .92);
+      color: #fff;
+      border: 1px solid rgba(255, 140, 140, .5);
+      font: 500 13.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <p style="position:fixed;left:16px;right:16px;top:30%;margin:0;text-align:center;color:#fff;font:500 16px/1.6 system-ui,-apple-system,sans-serif">
+      Thiệp cần chạy JavaScript. Trên iPhone hãy mở bằng <b>Safari</b> qua đường link (https://…), đừng mở trực tiếp file hay xem trước từ ứng dụng Tệp.
+    </p>
+  </noscript>
+
+  <iframe id="khung" src="kieu-2.html" title="Cây thông Giáng Sinh" allow="fullscreen; autoplay"></iframe>
+
+  <script>
+    const khung = document.getElementById('khung');
+
+    if (!window.NOI_DUNG) {
+      const b = document.createElement('div');
+      b.id = 'loi-chu';
+      b.setAttribute('role', 'alert');
+      b.textContent = 'Chưa đọc được file noi-dung.js nên đang hiện chữ mặc định. Hãy kiểm tra file này nằm cùng thư mục với index.html và các dấu ngoặc kép ", dấu phẩy , còn đủ. (Bấm để ẩn)';
+      b.addEventListener('click', () => b.remove());
+      document.body.appendChild(b);
+    }
+
+    function thuPhatNhac(doc) {
+      const bgm = doc && doc.getElementById('bgm');
+      if (!bgm) return Promise.resolve(false);
+      bgm.muted = false;
+      bgm.volume = 0.6;
+      return bgm.play().then(() => true).catch(() => false);
+    }
+
+    khung.addEventListener('load', () => {
+      try {
+        const win = khung.contentWindow;
+        const doc = khung.contentDocument || (win && win.document);
+        if (!doc) return;
+
+        // Ẩn nút bật/tắt nhạc
+        const musicBtn = doc.getElementById('musicBtn');
+        if (musicBtn) musicBtn.style.display = 'none';
+
+        // Thử tự phát ngay khi tải xong; nếu trình duyệt chặn thì phát khi chạm/bấm đầu tiên
+        thuPhatNhac(doc).then(daPhat => {
+          if (daPhat) return;
+          const moKhoa = () => {
+            thuPhatNhac(doc).then(ok => {
+              if (!ok) return;
+              ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
+                document.removeEventListener(ev, moKhoa, true);
+                doc.removeEventListener(ev, moKhoa, true);
+              });
+            });
+          };
+          ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
+            document.addEventListener(ev, moKhoa, true);
+            doc.addEventListener(ev, moKhoa, true);
+          });
+        });
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
